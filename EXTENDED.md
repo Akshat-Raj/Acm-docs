@@ -1,6 +1,6 @@
 # Extended surrogate benchmarks
 
-## Lesson 3 · Ask six questions of one physical system
+## Ask six questions of one physical system
 
 Build on the [forward baselines](BENCHMARK.md). First predict the shape and check whether the ranking survives a different initial set of weights. Then ask how wide each prediction interval should be. With time recordings you can also discover a candidate law; with a law and partial sensor observations you can work backward to viscosity. Finally, check whether unfamiliar inputs trigger a warning and whether the model's explanation changes when its learned weights change. Use the [metric definitions](GLOSSARY.md#accuracy-uncertainty-and-novelty) alongside the tables.
 
@@ -36,6 +36,10 @@ The PCA/MLP uses the starter's standardized inputs, 20 PCA output components, tw
 
 ## Sensitivity to initialization
 
+![CNN and FNO errors for three matched training seeds, with separate panels for the two holdouts.](experiments/figures/seeds.png)
+
+**How to read the seed plot.** Each dot or square is one trained model scored on 200 clean fields. Compare the two markers at the same seed within one panel. Lower means more accurate. Both panels use the same vertical scale so you can also see how large the shift to low viscosity is. On the random split the FNO wins three times. At low viscosity the markers nearly coincide for seed 1, and the ordering depends on the seed. Since the held-out fields stay fixed, the spread measures sensitivity to training randomness. Estimating variability across new populations would require new splits. [Seed-0 spatial results](benchmark_results.csv) · [Seed-0 FNO results](experiments/forward.csv) · [Additional seeds](experiments/seeds.csv)
+
 Clean held-out relative L2 across seeds 0, 1 and 2, with fixed cases and optimization budget.
 
 | Split | Model | Three-seed mean | Range |
@@ -61,6 +65,8 @@ Each split assigns 600 whole cases to FNO training, 100 to fitting a local resid
 | Low viscosity | Local | 71.0% | 0.1525 | 0.0696 |
 
 Local scaling improves both scored measures on both splits. The 19-point shortfall from nominal coverage at low viscosity limits deployment under shift. All constant-width cases tie in confidence, so their AURC depends on tie ordering. [Interval results](experiments/intervals.csv)
+
+See the [interval benchmark plot](EXPERIMENTS.md#measured-results) to compare constant widths with all four local width models on the same axes.
 
 ## Equation selection and inverse recovery
 
@@ -100,4 +106,4 @@ Use the random-split FNO from the interval experiment. Hold viscosity fixed, int
 
 For test indices 332 and 153 respectively, signed map correlations after randomization were 0.945 and 0.932. The residual architecture copies input point 64 directly to output point 64. This produces a shared peak even under random weights. Subtracting that analytically known skip contribution isolates the learned correction, whose signed correlations were −0.394 and −0.319. The full maps therefore give weak evidence of sensitivity to learned weights; the correction maps change substantially. Two selected examples cannot establish population-level explanation quality. The absolute completeness discrepancies for the trained maps were below 0.000002. [Attribution measurements](experiments/attribution.csv) · [Full signed maps](experiments/attributions.svg)
 
-**Checkpoint.** The local interval model covers 90.3% of random-holdout points but only 71.0% at low viscosity. Which observable quantity could signal that the FNO is making a larger error? [Lesson 4](EXPERIMENTS.md#four-way-interval-feature-comparison) tests field curvature and disagreement with another trained model.
+**Interpretation.** The local interval model covers 90.3% of random-holdout points but only 71.0% at low viscosity. Which observable quantity could signal that the FNO is making a larger error? [the interval feature comparison](EXPERIMENTS.md#four-way-interval-feature-comparison) tests field curvature and disagreement with another trained model.

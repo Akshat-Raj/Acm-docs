@@ -1,4 +1,4 @@
-# Lesson 1 · Explore one field
+# Explore one field
 
 Start with the [setup guide](README.md#set-up-a-local-benchmark-environment). This exercise loads one labeled example, inspects the axes of the arrays, and measures the error of the simplest prediction you could make.
 
@@ -13,7 +13,7 @@ A **field** assigns a value to every location. Here those locations are 128 equa
 | `discovery.npz` | One of three recordings, each containing 101 snapshots of all 128 positions | Measure change over time and estimate which terms belong in the governing equation. |
 | `inverse.npz` | One initial field plus readings at 16 sensors and 11 times | Estimate one unknown viscosity for each of 20 cases. |
 
-For a forward training example, the two axes of `u0` mean **case, position**. For a discovery recording, the three axes of `u` mean **case, time, position**. In the inverse archive, `obs[i, j, k]` is the reading for case `i` at time `t[j]` and grid position `sensor_idx[k]`. Python counts indices from zero. These distinctions explain why the LSTM in [Lesson 2](BENCHMARK.md) scans space and why equation discovery in [Lesson 3](EXTENDED.md#equation-selection-and-inverse-recovery) requires recordings through time.
+For a forward training example, the two axes of `u0` mean **case, position**. For a discovery recording, the three axes of `u` mean **case, time, position**. In the inverse archive, `obs[i, j, k]` is the reading for case `i` at time `t[j]` and grid position `sensor_idx[k]`. Python counts indices from zero. These distinctions explain why the LSTM in [the spatial model comparison](BENCHMARK.md) scans space and why equation discovery in [the extended benchmarks](EXTENDED.md#equation-selection-and-inverse-recovery) requires recordings through time.
 
 ## Make your first prediction
 
@@ -49,6 +49,6 @@ Expected result for team07: **0.5179**. The first 800 shuffled case indices are 
 
 The L2 norm of a vector is the square root of the sum of its squared entries. As a miniature example, suppose the true field at two locations is `[3, 4]` and the prediction is `[3, 3]`. The error has magnitude 1, the true field has magnitude 5, and relative L2 is 1/5 = 0.2. The code performs that calculation separately on all 128 positions of each case, then averages the 200 ratios. A score of 0.5179 describes error magnitude relative to field magnitude. It does not count the fraction of correctly predicted positions.
 
-**Checkpoint.** Why keep an entire field in a single split? Neighboring positions belong to the same physical case. Scoring a trained model on unseen cases asks whether it can handle a new initial condition. Mixing points from one case across training and evaluation would answer a different question.
+**Interpretation.** Why keep an entire field in a single split? Neighboring positions belong to the same physical case. Scoring a trained model on unseen cases asks whether it can handle a new initial condition. Mixing points from one case across training and evaluation would answer a different question.
 
-Continue to [Lesson 2 · Spatial surrogate benchmark](BENCHMARK.md) to see which learned models beat 0.5179. The [glossary](GLOSSARY.md) explains each family of models, and the [experiment history](EXPERIMENTS.md) links their measurements.
+Continue to [Spatial surrogate benchmark](BENCHMARK.md) to see which learned models beat 0.5179. The [glossary](GLOSSARY.md) explains each family of models, and the [experiment history](EXPERIMENTS.md) links their measurements.

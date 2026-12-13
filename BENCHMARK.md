@@ -2,11 +2,19 @@
 
 The experiment asks whether a bidirectional LSTM scanning the 128 spatial locations can predict the terminal field as accurately as a circular CNN. Each model receives the initial field and viscosity. Supervision consists of the supplied final fields at time 1. All fitting and evaluation use train.npz.
 
-## Lesson 2 · Follow the comparison
+## Follow the comparison
 
-Start with the 0.5179 persistence score you calculated in [Lesson 1](TUTORIAL.md). To improve on it, the model must learn how the shape changes. The cubic model describes the starting shape as a sum of waves and learns which combinations predict the answer. The CNN learns local filters that can be applied anywhere on the ring. The BiLSTM reads the ring from both directions, carrying a memory of earlier positions in each pass. All three receive viscosity as an input.
+Start with the 0.5179 persistence score you calculated in [the dataset walkthrough](TUTORIAL.md). To improve on it, the model must learn how the shape changes. The cubic model describes the starting shape as a sum of waves and learns which combinations predict the answer. The CNN learns local filters that can be applied anywhere on the ring. The BiLSTM reads the ring from both directions, carrying a memory of earlier positions in each pass. All three receive viscosity as an input.
 
 Read the table one column at a time. Within a column the models answer the same 200 cases. Moving from Random to Random + noise keeps the cases and trained weights fixed while disturbing the input measurements. Moving to Low viscosity changes the fit cases and requires fresh training. This distinction matters when interpreting a larger error. [Model vocabulary](GLOSSARY.md#representing-and-learning-a-field)
+
+## Comparing all forward predictors
+
+![Six forward models compared on clean and noisy random and low-viscosity holdouts. The CNN and FNO have the smallest errors.](experiments/figures/forward.png)
+
+**How to read the heatmap.** Each cell is the mean relative L2 error on 200 held-out cases for seed 0. Lighter cells and smaller numbers indicate smaller errors. Read down one column to compare architectures on identical cases. Read across the first two cells of a row to isolate the effect of noise on the same trained model. The low-viscosity columns come from a separate fit that excludes the lowest 200 viscosities.
+
+**What determined our choice.** The CNN beats the BiLSTM under all four conditions. Its circular filters can apply the same pattern detector across the ring boundary, a useful fit to this geometry. The experiment compares whole architectures, so it cannot isolate how much of that advantage comes from padding. The FNO narrows the random clean error to 0.0254, while the CNN edges it on the seed-0 low-viscosity holdout. That reversal motivated the [training-seed comparison](EXTENDED.md#sensitivity-to-initialization). [Spatial model data](benchmark_results.csv) · [FNO and MLP data](experiments/forward.csv)
 
 ## Results
 
@@ -55,4 +63,4 @@ One initialization per architecture and one split of each kind support a compari
 
 Run `.venv/bin/python discovery_check.py` with data/discovery.npz present to reproduce discovery_results.csv. The script retains spatial modes 0–16, forms all nine allowed terms, integrates them over overlapping ten-step windows, and fits each recording separately by least squares. The three fits put the coefficient of nonlinear advection between −0.994 and −0.975, diffusion between 0.043 and 0.045, and linear damping between −0.081 and −0.075. The disclosed discovery viscosity is 0.0449. Agreement across recordings supports these three candidate terms. Full-library fits and overlapping windows do not provide independent confidence intervals or validate a final sparse equation.
 
-**Checkpoint.** The CNN error increases from 0.0273 to 0.0305 with noisy random inputs, and to 0.0627 on the clean low-viscosity holdout. Which change is harder for this fitted approach? The low-viscosity gap motivates evaluating uncertainty separately on each population in [Lesson 3](EXTENDED.md#interval-calibration).
+**Interpretation.** The CNN error increases from 0.0273 to 0.0305 with noisy random inputs, and to 0.0627 on the clean low-viscosity holdout. Which change is harder for this fitted approach? The low-viscosity gap motivates evaluating uncertainty separately on each population in [the extended benchmarks](EXTENDED.md#interval-calibration).

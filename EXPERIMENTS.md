@@ -17,13 +17,19 @@ The experiments are grouped by repository milestone and listed in the order of i
 
 ## Four-way interval feature comparison
 
-**Lesson 4.** Start from the local interval model in [Lesson 3](EXTENDED.md#interval-calibration). Picture three adjacent predicted values, 0.30, 0.40, and 0.30. Their second difference is 0.30 − 2 × 0.40 + 0.30 = −0.20, giving a curvature magnitude of 0.20 before the log transform. At the middle position, a CNN prediction of 0.34 would give a disagreement magnitude of |0.40 − 0.34| = 0.06. Both quantities are available before the true field arrives. The width model learns from separate labeled cases whether large values of either quantity usually accompany large FNO errors.
+Start from the local interval model in [the extended benchmarks](EXTENDED.md#interval-calibration). Picture three adjacent predicted values, 0.30, 0.40, and 0.30. Their second difference is 0.30 − 2 × 0.40 + 0.30 = −0.20, giving a curvature magnitude of 0.20 before the log transform. At the middle position, a CNN prediction of 0.34 would give a disagreement magnitude of |0.40 − 0.34| = 0.06. Both quantities are available before the true field arrives. The width model learns from separate labeled cases whether large values of either quantity usually accompany large FNO errors.
 
 The FNO provides the same point prediction in all four arms. Existing features are log local slope magnitude, log viscosity and absolute predicted field. Curvature adds the log absolute periodic second difference of the FNO prediction in grid units. Disagreement adds the log absolute pointwise difference between the FNO and CNN. Both new logs use the existing slope offset of 0.005. The fourth arm includes both additions.
 
 Each split uses 600 whole cases to train the FNO and CNN, 100 separate cases to fit ridge regression on log absolute FNO residuals, 100 to calibrate the 90th percentile scale multiplier, and 200 to evaluate. Each model sees the same noisy realization of each field. The low-viscosity evaluation uses the lowest 200 viscosities. Calibration remains inside the higher-viscosity population. All runs use the earlier split, training, and noise seeds. Coverage is pooled over grid points. AURC ranks cases by mean interval width and uses casewise relative L2 for risk.
 
 ### Measured results
+
+![Constant and four local width methods compared on coverage, interval score, and AURC. Low-viscosity coverage remains below 90% throughout.](experiments/figures/intervals.png)
+
+**How to read the three panels.** Follow one method across the panels, comparing circles (random holdout) with squares (low viscosity). In the coverage panel, look for proximity to the dashed 90% target. In the interval-score panel, farther left means a better balance of width and penalties for misses. In the AURC panel, farther left means cases ranked as more confident tend to have smaller field errors. Each panel has its own horizontal scale. Constant width gives every case equal confidence, so its AURC depends on tie ordering. [Constant-width measurements](experiments/intervals.csv) · [Feature comparison measurements](experiments/interval_ablation.csv)
+
+**Why the metrics favor different choices.** On low viscosity, disagreement alone moves coverage from 71.0% to 77.6%. It uses a signal available at prediction time: how far two independently trained architectures differ at the same point. Adding curvature yields the lowest interval score even though coverage slips to 74.8%. Coverage counts each miss once. Interval score also measures the distance of each miss beyond its bound and charges for width at every point. The aggregate scores establish the trade-off; they do not identify which individual fields caused it.
 
 | Holdout | Features | Coverage | Interval score | AURC | Mean width |
 |---|---|---:|---:|---:|---:|
@@ -48,4 +54,4 @@ With the environment from [the extended benchmark](EXTENDED.md) and the original
 OPENBLAS_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2 .venv/bin/python interval_ablation.py
 ```
 
-**Checkpoint.** Compare the two low-viscosity rows that use disagreement. Which gives the lowest interval score, and which covers more points? The different answers illustrate why the choice depends on the evaluation goal. Review the [metric definitions](GLOSSARY.md#accuracy-uncertainty-and-novelty) or return to the [learning path](README.md#choose-a-starting-point).
+**Interpretation.** Compare the two low-viscosity rows that use disagreement. Which gives the lowest interval score, and which covers more points? The different answers illustrate why the choice depends on the evaluation goal. Review the [metric definitions](GLOSSARY.md#accuracy-uncertainty-and-novelty) or return to the [team overview](README.md#choose-a-starting-point).

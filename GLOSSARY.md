@@ -9,7 +9,7 @@
 - **ID, OOD, proxy shift.** In-distribution inputs resemble the training population. Out-of-distribution inputs differ in some relevant way. A proxy shift is a change researchers deliberately create to test one form of novelty, such as strengthening a high-frequency wave.
 - **Noise, standard deviation, seed.** Noise is an added or measured disturbance. Standard deviation describes typical spread around a mean. A seed fixes the start of a pseudo-random number generator so a split, initialization, or noise draw can be repeated.
 
-Try these ideas on real arrays in [Lesson 1](TUTORIAL.md).
+Try these ideas on real arrays in [the dataset walkthrough](TUTORIAL.md).
 
 ## Representing and learning a field
 
@@ -51,4 +51,4 @@ See the [constant and local calibration example](EXTENDED.md#interval-calibratio
 - **Attribution, Integrated Gradients, completeness.** An attribution assigns portions of a particular output change to individual inputs. Integrated Gradients accumulates gradients along a path from a reference input to the actual input. Completeness asks whether those contributions sum to the change in the chosen output. Randomizing weights tests how much the map depends on what the model learned.
 - **Correlation.** Signed correlation measures how two maps rise and fall together, from −1 for opposite linear variation to +1 for matching linear variation. Similar-looking maps can arise from an architectural shortcut that persists even after learned weights are randomized.
 
-Read the [equation and inverse study](EXTENDED.md#equation-selection-and-inverse-recovery) and [attribution check](EXTENDED.md#attribution-under-weight-randomization). Return to the [tutorial home](README.md) or browse the [ordered experiment history](EXPERIMENTS.md).
+Read the [equation and inverse study](EXTENDED.md#equation-selection-and-inverse-recovery) and [attribution check](EXTENDED.md#attribution-under-weight-randomization). Return to the [team overview](README.md) or browse the [ordered experiment history](EXPERIMENTS.md).
