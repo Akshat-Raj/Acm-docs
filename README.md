@@ -16,11 +16,10 @@ You can read the team notes and inspect the saved measurements directly on GitHu
 
 ## Figures for a team walkthrough
 
-Start with the [forward-error heatmap](BENCHMARK.md#comparing-all-forward-predictors) to choose an architecture, then use the [seed comparison](EXTENDED.md#sensitivity-to-initialization) to judge how stable that choice is. Finish with the [interval comparison](EXPERIMENTS.md#measured-results) to see where a good point prediction still needs a better uncertainty estimate. Each figure is paired with its interpretation and numerical results.
-
-For a field-level diagnosis, follow the [viscosity bands and two worked predictions](VISCOSITY.md). Each example locates the largest interval miss on the ring and compares model disagreement with the observed error.
-
-To regenerate the three comparison figures from the committed CSVs, run `.venv/bin/python -m pip install "matplotlib>=3.8"` and `.venv/bin/python plot_benchmarks.py` after setting up the environment below. Plotting uses the recorded measurements and needs no private archives or model retraining. [Figure generation script](plot_benchmarks.py)
+1. Compare field errors across architectures, then check whether the ranking holds across training seeds. [Forward-error heatmap](BENCHMARK.md#comparing-all-forward-predictors) · [Seed comparison](EXTENDED.md#sensitivity-to-initialization)
+2. Compare interval features, then inspect two fields to see where the true value falls outside the predicted range. [Interval comparison](EXPERIMENTS.md#measured-results) · [Viscosity bands and worked predictions](VISCOSITY.md)
+3. See how the guard widens intervals when viscosity falls below the training range. [Calibration experiment](CALIBRATION.md)
+4. Finish with **“All low”** in the validation plot. We kept the guard because the wider intervals reduced interval score in all six paired runs, even after accounting for the cost of extra width. Mean pointwise coverage rose from **78.35% to 88.71%**, and only **two of six runs** reached 90%, so reliable 90% coverage at low viscosity remains an open target. [Guard validation plot](GUARD_VALIDATION.md#read-the-validation-plot)
 
 ## Set up a local benchmark environment
 
@@ -47,6 +46,4 @@ A missing archive error usually means the working directory or archive name diff
 
 For the first hands-on exercise, open [the dataset walkthrough](TUTORIAL.md). For the organizer's separate starter workflow, install the [full requirements](requirements.txt), run `.venv/bin/python starter.py`, then run `.venv/bin/python check_submission.py submissions/team07`. The starter writes example submission files with placeholders. The checker verifies file structure and shapes. The team benchmarks instead evaluate labeled holdout cases and save measurements as CSV tables. [Starter implementation](starter.py) · [Submission checker](check_submission.py) · [Scoring formulas](metrics.py)
 
-The [viscosity-aware calibration experiment](CALIBRATION.md) tests whether the observed undercoverage can be corrected and measures the width cost across all four bands.
-
-The [guard validation report](GUARD_VALIDATION.md) compares interval coverage, width, score, and confidence ranking over repeated splits and training seeds.
+To regenerate the forward-error, seed, and interval-feature comparison plots from committed CSVs, install Matplotlib with `.venv/bin/python -m pip install "matplotlib>=3.8"` and run `.venv/bin/python plot_benchmarks.py`. [Figure generation script](plot_benchmarks.py)
