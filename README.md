@@ -18,7 +18,9 @@ You can read the team notes and inspect the saved measurements directly on GitHu
 
 Start with the [forward-error heatmap](BENCHMARK.md#comparing-all-forward-predictors) to choose an architecture, then use the [seed comparison](EXTENDED.md#sensitivity-to-initialization) to judge how stable that choice is. Finish with the [interval comparison](EXPERIMENTS.md#measured-results) to see where a good point prediction still needs a better uncertainty estimate. Each figure is paired with its interpretation and numerical results.
 
-To regenerate all three figures from the committed CSVs, run `.venv/bin/python -m pip install "matplotlib>=3.8"` and `.venv/bin/python plot_benchmarks.py` after setting up the environment below. Plotting uses the recorded measurements and needs no private archives or model retraining. [Figure generation script](plot_benchmarks.py)
+For a field-level diagnosis, follow the [viscosity bands and two worked predictions](VISCOSITY.md). Each example locates the largest interval miss on the ring and compares model disagreement with the observed error.
+
+To regenerate the three comparison figures from the committed CSVs, run `.venv/bin/python -m pip install "matplotlib>=3.8"` and `.venv/bin/python plot_benchmarks.py` after setting up the environment below. Plotting uses the recorded measurements and needs no private archives or model retraining. [Figure generation script](plot_benchmarks.py)
 
 ## Set up a local benchmark environment
 
