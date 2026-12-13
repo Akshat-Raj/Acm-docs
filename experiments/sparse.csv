@@ -1,0 +1,13 @@
+held_recording,threshold,selected_terms,relative_residual
+1,0,1 u u^2 u_x u_xx u*u_x u^2*u_x u*u_xx u_xxx,0.4871406631889189
+1,0.01,u u_xx u*u_x,0.4871404656966015
+1,0.03,u u_xx u*u_x,0.4871404656966015
+1,0.05,u u_xx u*u_x,0.4871404656966015
+2,0,1 u u^2 u_x u_xx u*u_x u^2*u_x u*u_xx u_xxx,0.23461034153997215
+2,0.01,u u_xx u*u_x,0.2345360167084648
+2,0.03,u u_xx u*u_x,0.2345360167084648
+2,0.05,u u_xx u*u_x,0.2345360167084648
+3,0,1 u u^2 u_x u_xx u*u_x u^2*u_x u*u_xx u_xxx,0.31224155308850465
+3,0.01,u u_xx u*u_x,0.31222455629204793
+3,0.03,u u_xx u*u_x,0.31222455629204793
+3,0.05,u u_xx u*u_x,0.31222455629204793

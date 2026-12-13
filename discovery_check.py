@@ -4,7 +4,7 @@ import csv
 import numpy as np
 
 
-def fit_trajectory(field, t):
+def integrated_terms(field, t):
     spectrum = np.fft.rfft(field)
     spectrum[:, 17:] = 0
     k = np.arange(spectrum.shape[1])
@@ -16,6 +16,11 @@ def fit_trajectory(field, t):
     integral = np.concatenate([np.zeros_like(terms[:1]), np.cumsum(increments, axis=0)])
     X = (integral[10:] - integral[:-10]).reshape(-1, terms.shape[-1])
     y = (u[10:] - u[:-10]).ravel()
+    return X, y
+
+
+def fit_trajectory(field, t):
+    X, y = integrated_terms(field, t)
     return np.linalg.lstsq(X, y, rcond=None)[0]
 
 

@@ -55,8 +55,8 @@ class SpatialModel(nn.Module):
         return field + correction
 
 
-def train_net(a, v, y, recurrent):
-    torch.manual_seed(0)
+def train_net(a, v, y, recurrent, seed=0):
+    torch.manual_seed(seed)
     model = SpatialModel(recurrent)
     optimizer = torch.optim.Adam(model.parameters(), lr=0.003)
     mean, std = np.log(v).mean(), np.log(v).std()

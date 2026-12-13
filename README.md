@@ -33,3 +33,5 @@ python check_submission.py submissions/team07
 ## Team experiments
 
 See [the spatial CNN and BiLSTM benchmark](BENCHMARK.md) for the experimental design, results, limitations, and reproduction commands. The private team data is excluded from Git.
+
+The [extended benchmark](EXTENDED.md) compares the FNO and starter MLP, checks training-seed sensitivity, and evaluates uncertainty, shift detection, equation selection, inverse recovery, and attribution.
