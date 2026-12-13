@@ -1,5 +1,9 @@
 # Extended surrogate benchmarks
 
+## Lesson 3 · Ask six questions of one physical system
+
+Build on the [forward baselines](BENCHMARK.md). First predict the shape and check whether the ranking survives a different initial set of weights. Then ask how wide each prediction interval should be. With time recordings you can also discover a candidate law; with a law and partial sensor observations you can work backward to viscosity. Finally, check whether unfamiliar inputs trigger a warning and whether the model's explanation changes when its learned weights change. Use the [metric definitions](GLOSSARY.md#accuracy-uncertainty-and-novelty) alongside the tables.
+
 ## Reproduction
 
 Use the original team archives at data/{train,discovery,inverse,test_inputs}.npz and Python 3.11.9. From the repository root:
@@ -45,6 +49,8 @@ The FNO wins the random split for all three seeds. Low-viscosity scores are clos
 
 ## Interval calibration
 
+Imagine the FNO predicts 0.40 at one position and the width model assigns a half-width of 0.05. The reported interval is [0.35, 0.45]. A true value of 0.43 is covered, giving an interval score of 0.10, the width alone. A true value of 0.47 misses by 0.02, giving a score of 0.10 + 20 × 0.02 = 0.50. This is why the table reports both coverage and interval score.
+
 Each split assigns 600 whole cases to FNO training, 100 to fitting a local residual scale, 100 to calibration and 200 to scoring. Low-viscosity calibration uses only the upper 800 viscosities. Add 1% noise to inputs after splitting. Constant intervals use the pooled 90th percentile absolute calibration residual. Local intervals use ridge regression for log absolute error against predicted slope, predicted magnitude and log viscosity, then scale their half-width by the 90th percentile normalized calibration residual. These are pointwise empirical intervals; spatial positions within a case are correlated.
 
 | Evaluation | Width method | Coverage | Interval score ↓ | AURC ↓ |
@@ -63,6 +69,8 @@ Fit two candidate libraries by integrated least squares on two discovery recordi
 ```
 u_t = -0.989 u u_x + 0.0445 u_xx - 0.0759 u
 ```
+
+Read the equation from left to right. The left side is how quickly a value changes over time. On the right, the first term moves structure around the ring at a rate that depends on the field itself. The second term smooths bends in the field. The third term reduces its amplitude. Removing that last effect forces the remaining terms to account for some of the change it explains. [Physics vocabulary](GLOSSARY.md#physics-and-explanations)
 
 Starting from all nine allowed terms, sequential thresholded least squares selected exactly the same three terms in all three folds at effect thresholds 0.01, 0.03 and 0.05. Each threshold is a fraction of the fit response norm after normalizing each design column to unit norm. The sparse and full models had nearly identical held-out residuals. [Sparse-selection results](experiments/sparse.csv)
 
@@ -91,3 +99,5 @@ The first two proxies directly violate support assumptions built into the score.
 Use the random-split FNO from the interval experiment. Hold viscosity fixed, integrate gradients from a zero field to the observed input with 128 midpoint steps, and explain output point 64. The two test examples are selected by the frozen detector's lowest and highest scores. Their true OOD labels are unavailable. No test answers or test-derived calibration parameters enter the benchmark.
 
 For test indices 332 and 153 respectively, signed map correlations after randomization were 0.945 and 0.932. The residual architecture copies input point 64 directly to output point 64. This produces a shared peak even under random weights. Subtracting that analytically known skip contribution isolates the learned correction, whose signed correlations were −0.394 and −0.319. The full maps therefore give weak evidence of sensitivity to learned weights; the correction maps change substantially. Two selected examples cannot establish population-level explanation quality. The absolute completeness discrepancies for the trained maps were below 0.000002. [Attribution measurements](experiments/attribution.csv) · [Full signed maps](experiments/attributions.svg)
+
+**Checkpoint.** The local interval model covers 90.3% of random-holdout points but only 71.0% at low viscosity. Which observable quantity could signal that the FNO is making a larger error? [Lesson 4](EXPERIMENTS.md#four-way-interval-feature-comparison) tests field curvature and disagreement with another trained model.

@@ -1,39 +1,40 @@
-# TrustSurrogate: team team07
+# TrustSurrogate · A hands-on guide to scientific machine learning
 
-**Your team name:** `team07`
-**Nu used in your discovery recordings (data/discovery.npz):** `0.0449`
+Imagine taking a photograph of a wave around a ring. You know its shape now and how viscous the material is. Can you predict the shape one second later? Can you mark the places where your prediction is least reliable? Team **team07** investigated both questions using a **surrogate**, a trained model that approximates an expensive physics simulation.
 
-This folder is for team team07 only. Your data was made just for your team:
-please do not share it, or your code or results, with other teams.
+## Choose a starting point
 
-**Read `TASK.txt` first.** It explains the task, what to hand in, how you are
-scored and the rules.
-
-## Start in 3 steps
-```
-pip install -r requirements.txt
-python starter.py
-python check_submission.py submissions/team07
-```
-
-## What is in this folder
-| File or folder | What it is |
+| If you want to… | Start here |
 |---|---|
-| `TASK.txt` | The whole task, scoring and rules |
-| `data/` | Your four data files |
-| `starter.py` | A simple first model that writes a valid submission |
-| `metrics.py` | The scoring formulas, to test your own work |
-| `check_submission.py` | Checks your files have the right names and shapes |
-| `submissions/` | Where your submission files go |
-| `requirements.txt` | Python packages to install |
+| Understand what a single example looks like and calculate a baseline error yourself | [Lesson 1 · Explore one field](TUTORIAL.md) |
+| Learn why a convolutional network and an LSTM behave differently on the ring | [Lesson 2 · Predict the terminal field](BENCHMARK.md) |
+| Compare the Fourier neural operator, discover the equation, infer viscosity, and interpret confidence | [Lesson 3 · Test what the model has learned](EXTENDED.md) |
+| Follow every experiment in order and see which features improved prediction intervals | [Lesson 4 · Experiment history and interval comparison](EXPERIMENTS.md) |
+| Look up an abbreviation, formula, or training term as you read | [Glossary by topic](GLOSSARY.md) |
 
-**Deadline:** Day 9, 11:59 pm IST. There is no scoreboard during the week; use
-`metrics.py` on a validation set that you keep aside from the training data.
+You can follow the lessons and inspect the saved measurements directly on GitHub. To run code, use an authorized copy of the original team archives. The organizers supply different data to each team and ask teams to keep their data, code, and results within the team. Team07's discovery recordings use viscosity **0.0449**. The official task describes the six deliverables, scoring weights, simulator-use rules, and Day 9 deadline of 23:59 IST. [Official problem statement](TASK.txt)
 
-## Team experiments
+## Set up a local benchmark environment
 
-See [the spatial CNN and BiLSTM benchmark](BENCHMARK.md) for the experimental design, results, limitations, and reproduction commands. The private team data is excluded from Git.
+1. Clone the repository and enter its directory. Run subsequent commands from the directory containing this README.
+2. Install Python 3.11 and create a virtual environment. This gives the project its own interpreter and package directory. The measurements here used Python 3.11.9.
+3. Install the pinned benchmark dependencies. NumPy handles numerical arrays, PyTorch trains neural networks, SciPy integrates the fitted equation, and scikit-learn fits statistical models.
+4. Place the supplied archives inside a directory named `data` at the repository root. The forward experiments need only `train.npz`. The full tutorial also uses `test_inputs.npz`, `inverse.npz`, and `discovery.npz`.
 
-The [extended benchmark](EXTENDED.md) compares the FNO and starter MLP, checks training-seed sensitivity, and evaluates uncertainty, shift detection, equation selection, inverse recovery, and attribution.
+On macOS or Linux:
 
-[Experiment history and four-way interval benchmark](EXPERIMENTS.md) lists the studies in order, with measurements and reproduction instructions.
+```sh
+git clone https://github.com/Akshat-Raj/Acm-docs.git
+cd Acm-docs
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -r benchmark-requirements.txt
+.venv/bin/python -c "import numpy, torch, scipy, sklearn; print(torch.__version__)"
+```
+
+On Windows PowerShell, create the environment with `py -3.11 -m venv .venv` and use `.\.venv\Scripts\python.exe` wherever a lesson uses `.venv/bin/python`. Shell commands beginning with `export` set thread counts on Unix. In PowerShell, the equivalent is `$env:OPENBLAS_NUM_THREADS="2"` and `$env:VECLIB_MAXIMUM_THREADS="2"`.
+
+A missing archive error usually means the working directory or archive name differs from the layout above. A missing Python module usually means the script is running with a different interpreter from the one used for installation. The benchmark scripts regenerate tracked result files. CPU timings vary between runs. [Pinned packages](benchmark-requirements.txt) · [Recorded environment and training archive checksum](benchmark_environment.json)
+
+## Benchmarks and the organizer’s starter
+
+For the first hands-on exercise, open [Lesson 1](TUTORIAL.md). For the organizer's separate starter workflow, install the [full requirements](requirements.txt), run `.venv/bin/python starter.py`, then run `.venv/bin/python check_submission.py submissions/team07`. The starter writes example submission files with placeholders. The checker verifies file structure and shapes. The tutorial benchmarks instead evaluate labeled holdout cases and save measurements as CSV tables. [Starter implementation](starter.py) · [Submission checker](check_submission.py) · [Scoring formulas](metrics.py)

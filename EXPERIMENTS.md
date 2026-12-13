@@ -17,6 +17,8 @@ The experiments are grouped by repository milestone and listed in the order of i
 
 ## Four-way interval feature comparison
 
+**Lesson 4.** Start from the local interval model in [Lesson 3](EXTENDED.md#interval-calibration). Picture three adjacent predicted values, 0.30, 0.40, and 0.30. Their second difference is 0.30 − 2 × 0.40 + 0.30 = −0.20, giving a curvature magnitude of 0.20 before the log transform. At the middle position, a CNN prediction of 0.34 would give a disagreement magnitude of |0.40 − 0.34| = 0.06. Both quantities are available before the true field arrives. The width model learns from separate labeled cases whether large values of either quantity usually accompany large FNO errors.
+
 The FNO provides the same point prediction in all four arms. Existing features are log local slope magnitude, log viscosity and absolute predicted field. Curvature adds the log absolute periodic second difference of the FNO prediction in grid units. Disagreement adds the log absolute pointwise difference between the FNO and CNN. Both new logs use the existing slope offset of 0.005. The fourth arm includes both additions.
 
 Each split uses 600 whole cases to train the FNO and CNN, 100 separate cases to fit ridge regression on log absolute FNO residuals, 100 to calibrate the 90th percentile scale multiplier, and 200 to evaluate. Each model sees the same noisy realization of each field. The low-viscosity evaluation uses the lowest 200 viscosities. Calibration remains inside the higher-viscosity population. All runs use the earlier split, training, and noise seeds. Coverage is pooled over grid points. AURC ranks cases by mean interval width and uses casewise relative L2 for risk.
@@ -45,3 +47,5 @@ With the environment from [the extended benchmark](EXTENDED.md) and the original
 ```sh
 OPENBLAS_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2 .venv/bin/python interval_ablation.py
 ```
+
+**Checkpoint.** Compare the two low-viscosity rows that use disagreement. Which gives the lowest interval score, and which covers more points? The different answers illustrate why the choice depends on the evaluation goal. Review the [metric definitions](GLOSSARY.md#accuracy-uncertainty-and-novelty) or return to the [learning path](README.md#choose-a-starting-point).

@@ -2,6 +2,12 @@
 
 The experiment asks whether a bidirectional LSTM scanning the 128 spatial locations can predict the terminal field as accurately as a circular CNN. Each model receives the initial field and viscosity. Supervision consists of the supplied final fields at time 1. All fitting and evaluation use train.npz.
 
+## Lesson 2 · Follow the comparison
+
+Start with the 0.5179 persistence score you calculated in [Lesson 1](TUTORIAL.md). To improve on it, the model must learn how the shape changes. The cubic model describes the starting shape as a sum of waves and learns which combinations predict the answer. The CNN learns local filters that can be applied anywhere on the ring. The BiLSTM reads the ring from both directions, carrying a memory of earlier positions in each pass. All three receive viscosity as an input.
+
+Read the table one column at a time. Within a column the models answer the same 200 cases. Moving from Random to Random + noise keeps the cases and trained weights fixed while disturbing the input measurements. Moving to Low viscosity changes the fit cases and requires fresh training. This distinction matters when interpreting a larger error. [Model vocabulary](GLOSSARY.md#representing-and-learning-a-field)
+
 ## Results
 
 Mean per-case relative L2 across 200 validation cases (lower is better).
@@ -13,7 +19,7 @@ Mean per-case relative L2 across 200 validation cases (lower is better).
 | Spatial BiLSTM | 0.0522 | 0.0530 | 0.1023 | 0.1026 |
 | Circular CNN | **0.0273** | **0.0305** | **0.0627** | **0.0639** |
 
-The circular CNN achieved 48% lower mean error than the BiLSTM on the clean random holdout and 39% lower error on low viscosity. Both networks improved on cubic regression. The change in viscosity was harder for both networks than the synthetic measurement noise. The CNN took 17.3 seconds to fit on the random split and 46 ms for one CPU batch of 200 clean fields. The corresponding BiLSTM times were 26.6 seconds and 48 ms. The measured advantage is in accuracy; the single-call inference timings are close. Use the CNN as the forward-model baseline for uncertainty experiments.
+The circular CNN achieved 48% lower mean error than the BiLSTM on the clean random holdout and 39% lower error on low viscosity. Both networks improved on cubic regression. The change in viscosity was harder for both networks than the synthetic measurement noise. The CNN took 17.3 seconds to fit on the random split and 46 ms for one CPU batch of 200 clean fields. The corresponding BiLSTM times were 26.6 seconds and 48 ms. The measured advantage is in accuracy; the single-call inference timings are close. The CNN provided the reference for the subsequent [FNO and initialization experiments](EXTENDED.md#sensitivity-to-initialization).
 
 The low-viscosity evaluation ends at nu = 0.016064 and its fit split starts at 0.016076. Errors on viscosities below the original training minimum or on unfamiliar field families remain unknown.
 
@@ -48,3 +54,5 @@ One initialization per architecture and one split of each kind support a compari
 ## Separate equation-discovery check
 
 Run `.venv/bin/python discovery_check.py` with data/discovery.npz present to reproduce discovery_results.csv. The script retains spatial modes 0–16, forms all nine allowed terms, integrates them over overlapping ten-step windows, and fits each recording separately by least squares. The three fits put the coefficient of nonlinear advection between −0.994 and −0.975, diffusion between 0.043 and 0.045, and linear damping between −0.081 and −0.075. The disclosed discovery viscosity is 0.0449. Agreement across recordings supports these three candidate terms. Full-library fits and overlapping windows do not provide independent confidence intervals or validate a final sparse equation.
+
+**Checkpoint.** The CNN error increases from 0.0273 to 0.0305 with noisy random inputs, and to 0.0627 on the clean low-viscosity holdout. Which change is harder for this fitted approach? The low-viscosity gap motivates evaluating uncertainty separately on each population in [Lesson 3](EXTENDED.md#interval-calibration).
