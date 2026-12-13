@@ -2,6 +2,16 @@
 
 Imagine taking a photograph of a wave around a ring. You know its shape now and how viscous the material is. Can you predict the shape one second later? Can you mark the places where your prediction is least reliable? Team **team07** investigated both questions using a **surrogate**, a trained model that approximates an expensive physics simulation.
 
+## Selected approach
+
+**Team07 uses a Fourier neural operator (FNO) to predict the final field and viscosity-aware intervals to express uncertainty at each of its 128 positions.** Here is how a new case moves through the selected approach.
+
+1. **Predict the field.** Give the FNO the starting field and its viscosity. It learns how wave patterns around the ring change by time 1. We chose it because it had the lowest error on the clean random holdout for all three training seeds. Its mean relative L2 error was **0.0259**, compared with **0.0286** for the circular convolutional neural network (CNN). Their low-viscosity errors were close. [Model comparison across seeds](EXTENDED.md#sensitivity-to-initialization)
+2. **Estimate the local error.** Run the circular CNN on the same input. At each position, use the absolute FNO–CNN disagreement, the predicted field’s slope and magnitude, and the known viscosity to estimate an interval half-width. The FNO prediction stays at the center. Disagreement helped identify harder cases and raised low-viscosity coverage in the feature comparison. [Interval feature results](EXPERIMENTS.md#measured-results)
+3. **Calibrate the width for viscosity.** Use held-out calibration fields to learn a multiplier for each of four viscosity ranges. Below the minimum viscosity seen during model fitting, widen the interval further by the ratio of that minimum to the new viscosity. For example, a fit minimum of 0.016 and a new viscosity of 0.012 give an extra width factor of about 1.33. [Calibration method](CALIBRATION.md)
+
+**Why we kept the guard.** Across six paired validation runs, guarded intervals were about **44% wider** at low viscosity, but the reduction in missed values and their distance outside the bounds improved mean interval score by **7.7%**. Mean pointwise coverage rose from **78.35% to 88.71%**. Only **two of six runs** reached 90%, so reliable 90% low-viscosity coverage remains an open target. [Paired validation results](GUARD_VALIDATION.md#paired-results)
+
 ## Choose a starting point
 
 | If you want to… | Start here |
@@ -19,7 +29,7 @@ You can read the team notes and inspect the saved measurements directly on GitHu
 1. Compare field errors across architectures, then check whether the ranking holds across training seeds. [Forward-error heatmap](BENCHMARK.md#comparing-all-forward-predictors) · [Seed comparison](EXTENDED.md#sensitivity-to-initialization)
 2. Compare interval features, then inspect two fields to see where the true value falls outside the predicted range. [Interval comparison](EXPERIMENTS.md#measured-results) · [Viscosity bands and worked predictions](VISCOSITY.md)
 3. See how the guard widens intervals when viscosity falls below the training range. [Calibration experiment](CALIBRATION.md)
-4. Finish with **“All low”** in the validation plot. We kept the guard because the wider intervals reduced interval score in all six paired runs, even after accounting for the cost of extra width. Mean pointwise coverage rose from **78.35% to 88.71%**, and only **two of six runs** reached 90%, so reliable 90% coverage at low viscosity remains an open target. [Guard validation plot](GUARD_VALIDATION.md#read-the-validation-plot)
+4. Finish with **“All low”** in the validation plot. Compare coverage with the dashed 90% line, then read width and interval score together to see what the guard gained and what it cost. [Guard validation plot](GUARD_VALIDATION.md#read-the-validation-plot)
 
 ## Set up a local benchmark environment
 
