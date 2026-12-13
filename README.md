@@ -48,3 +48,5 @@ A missing archive error usually means the working directory or archive name diff
 For the first hands-on exercise, open [the dataset walkthrough](TUTORIAL.md). For the organizer's separate starter workflow, install the [full requirements](requirements.txt), run `.venv/bin/python starter.py`, then run `.venv/bin/python check_submission.py submissions/team07`. The starter writes example submission files with placeholders. The checker verifies file structure and shapes. The team benchmarks instead evaluate labeled holdout cases and save measurements as CSV tables. [Starter implementation](starter.py) · [Submission checker](check_submission.py) · [Scoring formulas](metrics.py)
 
 The [viscosity-aware calibration experiment](CALIBRATION.md) tests whether the observed undercoverage can be corrected and measures the width cost across all four bands.
+
+The [guard validation report](GUARD_VALIDATION.md) compares interval coverage, width, score, and confidence ranking over repeated splits and training seeds.

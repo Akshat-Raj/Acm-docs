@@ -51,3 +51,5 @@ OPENBLAS_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2 .venv/bin/python viscosity_calib
 ```
 
 The script reuses the 600/100/100/200 field splits, noisy inputs, FNO, CNN, and disagreement scale from the [original interval experiment](EXPERIMENTS.md#four-way-interval-feature-comparison). For each split, 600 cases fit the predictors, 100 fit the local scale, 100 calibrate, and 200 evaluate. It checks historical pooled metrics before writing the CSVs and plot. [Experiment code](viscosity_calibration.py)
+
+The [repeated-split and training-seed validation](GUARD_VALIDATION.md) tests this frozen rule against the same baseline on fresh training and calibration assignments.
