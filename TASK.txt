@@ -1,0 +1,278 @@
+TRUSTSURROGATE HACKATHON - ACM WINTER SCHOOL 2026
+THE TASK  (the same for every team)
+=====================================================================
+
+THE GOAL
+--------
+Build a fast AI model that stands in for a slow physics simulator, and that
+also tells you how far its answers can be trusted.
+
+You work at your own pace, as a team of 3, and hand in everything ONCE:
+
+    DEADLINE:  Day 9, 11:59 pm (23:59) IST.
+
+There are no daily tasks and no daily scores.
+
+In simple words
+  Picture something moving along a ring-shaped pipe, for example warm water
+  or a pollutant. A physics simulator can work out exactly how it looks one
+  second later, but that calculation is slow. You are given 1000 solved
+  examples. Your model learns from them and then answers new cases in a
+  fraction of a second.
+  A fast answer is only useful if you know how far to trust it. So your
+  model must also say "the true value is probably between here and here",
+  and warn "this case looks different from what I learned".
+
+What this is used for
+  Simulators for weather and climate, air and water flow, heat, pollution
+  spread or engineering design can take hours or days for one run.
+  Scientists build fast AI stand-ins ("surrogates") to try thousands of
+  cases in minutes, to find unknown material values from sensor readings,
+  and to discover the rules hidden in measurements. In such work an answer
+  that is wrong but sounds sure can be costly. That is why this hackathon is
+  about Trustworthy AI as well as Scientific Machine Learning.
+
+
+HOW THIS FITS THE WINTER SCHOOL
+-------------------------------
+The school's theme is "Advances in Trustworthy AI and Scientific Machine
+Learning". Each part of your system matches a topic of the school, so the
+lectures are where you learn how to do it:
+
+  Part of your system         School topic
+  1 Predict                   surrogate modelling, neural operators
+  2 Ranges                    uncertainty quantification, confidence estimation
+  3 Warn (ood_score)          reliability under distribution shift
+  4 Equation                  data-driven discovery of governing equations
+  5 Nu                        inverse problems, physics-informed networks
+  6 Explain                   explainability for deep learning
+  (physics terms in the training loss are allowed: physics-informed learning)
+
+
+SCIENTIFIC MACHINE LEARNING IN THIS TASK
+----------------------------------------
+This task is scientific machine learning (SciML): AI built to work with
+physical laws and simulations. You will use it in these ways:
+  - a fast stand-in (surrogate) for a physics simulator
+  - neural operators (FNO or DeepONet)
+  - physics-informed networks, and physics terms in the training loss
+  - finding the equation from noisy measurements (SINDy)
+  - estimating the hidden material value (nu) from sensor readings
+The ranges, the unusual-input warning and the importance maps cover the
+Trustworthy AI side.
+
+
+1. THE PROBLEM
+--------------
+A quantity u(x, t) changes over time along a circle (x runs from 0 to 2*pi).
+We store it at 128 evenly spaced points. How it changes depends on a
+material value called nu.
+
+Given the starting state u0 (128 numbers) and nu, predict the state uT at
+time t = 1.
+
+
+2. WHAT YOUR SYSTEM MUST DO
+---------------------------
+  1. Predict   uT for each of the 400 test samples.
+  2. Ranges    give a lower and an upper value for every predicted number,
+               so that the true value falls inside about 90% of the time.
+               Too narrow = misses the truth. Too wide = useless.
+  3. Warn      give each test sample an "ood_score": a number that is higher
+               when the sample looks unlike the training data.
+  4. Equation  find the equation that governs u, using the noisy recordings.
+  5. Nu        estimate nu for 20 new cases from sensor readings.
+  6. Explain   show which parts of the input mattered most for one
+               prediction.
+
+Heads-up: some test samples are deliberately different from the training
+data (lower nu, or a new kind of starting state). They are mixed in with the
+normal ones and not labelled. Your model and your ranges should work on them
+too.
+
+
+3. FILES YOU GET
+----------------
+data/train.npz        1000 solved examples.
+                      x (128), u0 (1000, 128), nu (1000), uT (1000, 128).
+                      nu is between 0.01 and 0.1.
+data/test_inputs.npz  The 400 test samples, without answers.
+                      u0 (400, 128) with a little noise, nu (400).
+data/discovery.npz    3 noisy recordings of u over time, for finding the
+                      equation. x (128), t (101), u (3, 101, 128).
+                      Noise 1%. The nu used is written in your README.md.
+data/inverse.npz      20 cases with unknown nu. u0 (20, 128), t (11),
+                      sensor_idx (16) = which of the 128 points have a
+                      sensor, obs (20, 11, 16) = sensor readings (2% noise).
+starter.py            Runs a simple first model and writes a valid
+                      submission. Start here.
+metrics.py            The scoring formulas, to test your work on your own
+                      validation data.
+check_submission.py   Checks that your files have the right names and shapes.
+requirements.txt      Python packages (pip install -r requirements.txt).
+
+A normal laptop CPU is enough. Any Python setup works (VS Code, PyCharm,
+Jupyter, Spyder, Google Colab).
+Your data was made only for your team. Other teams have different data, and
+the system behind it differs slightly, so numbers you find (such as equation
+coefficients) fit your data only.
+
+
+4. PACKAGES YOU CAN USE
+-----------------------
+Install them all with:  pip install -r requirements.txt  (Python 3.10+)
+Using them is optional. Any open-source package is allowed; list what you
+used in your report.
+
+  Package                       Use it for
+  numpy, scipy, pandas,         arrays, maths, tables, plots
+    matplotlib
+  scikit-learn                  a first model, PCA, validation
+  torch                         neural networks
+  neuraloperator    [SciML]     neural operators such as the FNO
+                                (import name: neuralop)
+  deepxde           [SciML]     physics-informed neural networks
+  pysindy           [SciML]     finding the equation (SINDy)
+  mapie             [Trust]     prediction ranges (conformal prediction)
+  uncertainty-toolbox,          checking how good your ranges are
+    properscoring,    [Trust]
+    torchmetrics
+  captum            [Trust]     importance maps (saliency, Integrated
+                                Gradients)
+
+[SciML] = built for scientific machine learning. [Trust] = for ranges,
+warnings and explanations. You may use them or write your own code.
+
+
+5. WHAT TO HAND IN
+------------------
+Upload ONE zip file with:
+(<team name> is your team's name, for example team07. It is in your README.md.)
+
+  submissions/<team name>/predictions.npz
+        pred, lower, upper : each (400, 128), with lower <= upper
+        ood_score          : (400,)
+  submissions/<team name>/nu_hat.npy
+        (20,) positive numbers, in the same order as inverse.npz
+  submissions/<team name>/equation.json
+        for example {"u*u_x": -1.0, "u_xx": 0.02}
+        allowed terms: "1", "u", "u^2", "u_x", "u_xx", "u*u_x",
+                       "u^2*u_x", "u*u_xx", "u_xxx"
+        (u_x = derivative in x, u_xx = second derivative, ...)
+  code/        one notebook or script that recreates the three files above
+               from data/ in a single run
+  report.pdf   4 pages: what you did for each of the 6 parts, results,
+               what did NOT work and why, which packages and AI tools you
+               used
+  explanation.pdf   1 page: importance maps for one normal and one unusual
+               test sample, plus a check that the maps change when the
+               model's weights are randomised, and what you learned
+  slides.pdf (or .pptx)   for your talk
+
+Do NOT put the data/ folder in the zip.
+Run  python check_submission.py submissions/<team name>  before you upload.
+You may upload up to 3 times before the deadline. The last valid upload
+counts.
+
+
+6. HOW YOU ARE SCORED  (total 100 points)
+-----------------------------------------
+  Hackathon score ......................... 60
+  Presentation and report ................. 20
+  Reproducibility ......................... 20
+
+Hackathon score. We score 8 measures once, on the hidden answers. For each
+measure teams are ranked; ranks are combined with the weights below into a
+score from 0 to 100, which counts for 60 of your 100 points.
+
+  Measure               Weight  What it checks (lower or higher is better)
+  relL2_id                20%   error on normal samples (lower)
+  relL2_ood               15%   error on the unusual samples (lower)
+  interval_score_id       10%   quality of your ranges, normal samples (lower)
+  interval_score_ood      10%   quality of your ranges, unusual samples (lower)
+  aurc                    10%   are your ranges wider where your errors are
+                                bigger? (lower)
+  ood_auroc               10%   does ood_score separate unusual from normal
+                                samples? 0.5 = guessing, 1 = perfect (higher)
+  nu_logerr             12.5%   error in your nu estimates (lower)
+  eq_score              12.5%   right terms and right coefficients (higher)
+
+  relL2 = size of the error divided by size of the true answer.
+  Range quality = range width, plus a penalty whenever the truth is outside.
+  metrics.py has the exact formulas.
+  Tie-break: hackathon score, then interval_score_ood.
+
+Presentation and report (20). Day 9: 7-minute talk + 3 minutes of questions;
+all 3 members take part. Judged on: scientific soundness 6, honest account
+of what failed 6, insight from the importance maps 4, clarity 4.
+
+Reproducibility (20). We re-run your code. It must recreate your files in
+under 30 minutes on a normal CPU and match your submission within 5%.
+Fix every random seed (numpy, torch, scikit-learn, your validation split).
+
+
+7. RULES
+--------
+ 1. Teams of 3, fixed for all 9 days. Everyone contributes.
+ 2. Do not share code, predictions, data or results with other teams.
+ 3. Any open-source package and any AI coding assistant is allowed. List
+    them in your report.
+ 4. Predictions must come from a trained model. Do not run a physics
+    simulator to make predictions or extra training data. You may modify
+    (augment) the training data you were given, and add physics terms to
+    your training loss. Estimating nu (part 5) may use simulations.
+ 5. Do not use the test inputs to tune your ranges, and do not try to get the
+    test answers.
+ 6. Keep your code. Teams that cannot reproduce their results lose the
+    reproducibility points.
+ 7. Submissions after the deadline are not scored.
+ 8. Breaking the rules can lead to disqualification.
+
+
+8. HINTS
+--------
+Validation. Keep about 200 of the 1000 training examples aside. Compare
+your model with the "no change" guess (predict uT = u0); you must beat it.
+
+Equation. Noise makes derivatives unreliable, so smooth the recordings first
+(for example keep only the low Fourier modes). Make one column per allowed
+term, scale the columns, then use sparse regression (SINDy, or sequential
+thresholded least squares) to pick a few terms. Leave out terms you believe
+are zero.
+
+Nu. For each of the 20 cases, find the nu whose simulated result best matches
+the sensors. Either train a physics-informed neural network with nu as a
+trainable value, or simulate many nu values and pick the best fit. Test your
+method first on cases you create yourself with a known nu.
+
+Speed. A neural operator (FNO or DeepONet) should predict all 400 test
+samples in under 10 seconds on a CPU. Note the time for your report.
+
+Suggested order (guidance only, the order may vary, plan and check accordingly): first model -> equation
+-> nu -> neural operator -> ranges -> unusual samples and ood_score ->
+importance maps -> clean code, report, slides.
+
+
+9. DAILY QUIZ (separate from the team score)
+--------------------------------------------
+After the lectures each day (Day 1 to Day 9) there is a short individual
+quiz on that day's topics. Quizzes do not change your team's points.
+
+
+GLOSSARY
+--------
+simulator ....... the slow, exact physics program that makes the true answers.
+surrogate ....... a fast model that imitates the simulator.
+nu .............. a material value that controls how the quantity changes.
+neural operator . a neural network that maps one whole function (the start
+                  state) to another (the result), e.g. the Fourier Neural
+                  Operator (FNO).
+physics-informed  a neural network trained to also obey an equation.
+ network (PINN)
+SINDy ........... a method that finds a short equation from measurements.
+unusual / OOD ... "out of distribution": unlike the training data.
+interval/range .. [lower, upper] around a prediction.
+seed ............ a number that makes random choices repeatable, so a re-run
+                  gives the same result.
+importance map .. a plot showing which input points influenced a prediction
+                  most (saliency or Integrated Gradients).

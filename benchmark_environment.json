@@ -1,0 +1,7 @@
+{
+  "python": "3.11.9",
+  "platform": "macOS-26.5.1-arm64-arm-64bit",
+  "numpy": "2.4.6",
+  "torch": "2.15.0",
+  "train_sha256": "f14c036d29c037b0bb1c7dd5ba72303468f0d26de1fe200a3aad1b5f8d6540a6"
+}
