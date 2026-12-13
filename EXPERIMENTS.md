@@ -15,6 +15,7 @@ The experiments are grouped by repository milestone and listed in the order of i
 | 2 | Attribution | Full maps retained correlations above 0.93 after weight randomization. Removing the direct residual connection isolated a weight-sensitive correction. | [Measurements](experiments/attribution.csv) · [Maps](experiments/attributions.svg) |
 | 3 | Four-way interval feature comparison | Disagreement improved low-viscosity coverage to 77.6%. Both additions gave the lowest interval score on both splits. | [Script](interval_ablation.py) · [Measurements](experiments/interval_ablation.csv) |
 | 4 | Viscosity bands and two worked fields | Coverage falls from 82.17% in the nearest held-out band to 72.92% in the farthest. A steep descent exposes the largest miss in the high-error example. | [Plots and interpretation](VISCOSITY.md) |
+| 5 | Viscosity-aware interval calibration | Guarded quartiles reached 91.88% low-viscosity coverage with 54% wider intervals. | [Trade-offs and measurements](CALIBRATION.md) |
 
 ## Four-way interval feature comparison
 

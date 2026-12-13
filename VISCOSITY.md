@@ -55,3 +55,5 @@ OPENBLAS_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2 .venv/bin/python viscosity_analy
 ```
 
 This regenerates both CSVs and three PNGs. Case IDs are zero-based indices into the training archive. The largest miss is the position with the greatest absolute error minus half-width. No hidden test labels or simulated forward targets are used. [Analysis script](viscosity_analysis.py) · [Shared split and calibration code](interval_ablation.py) · [Experiment history](EXPERIMENTS.md)
+
+The [viscosity-aware calibration experiment](CALIBRATION.md) tests whether the observed undercoverage can be corrected and measures the width cost across all four bands.

@@ -44,14 +44,18 @@ def fitted_splits():
         yield split, val, v[fit].min(), x, predictions, [y[ids] for ids in groups]
 
 
-def calibrated_half_width(predictions, targets, curvature, disagreement):
+def calibration_components(predictions, targets, curvature, disagreement):
     ps, pc, pv = [p[0] for p in predictions]
     xs, xc, xv = [design(*p, curvature, disagreement) for p in predictions]
     log_residual = np.log(abs(ps - targets[0]) + 1e-5).ravel()
     model = Ridge(alpha=1).fit(xs, log_residual)
     cal_scale = np.exp(model.predict(xc)).reshape(pc.shape)
-    multiplier = np.quantile(abs(pc - targets[1]) / cal_scale, .90)
-    return multiplier * np.exp(model.predict(xv)).reshape(pv.shape)
+    return abs(pc - targets[1]) / cal_scale, np.exp(model.predict(xv)).reshape(pv.shape)
+
+
+def calibrated_half_width(predictions, targets, curvature, disagreement):
+    residuals, scale = calibration_components(predictions, targets, curvature, disagreement)
+    return np.quantile(residuals, .90) * scale
 
 
 def run():
